@@ -11,6 +11,7 @@ website:
       - 2023/1.qmd
       - 2024/1.qmd
       - 2025/1.qmd
+      - 2026/1.qmd
 
     tools:
       - icon: github
