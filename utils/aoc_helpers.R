@@ -13,6 +13,45 @@ aoc_copied_sample_to_input <- function(sample) {
   strsplit(sample, "\n")[[1]]
 }
 
+#' Create new solution file
+aoc_new <- function(part = 1,
+                    lang = c("R", "py"),
+                    date = Sys.Date()) {
+  lang = match.arg(lang)
+
+  year <- substr(date, 1, 4)
+  day <- as.integer(substr(date, 9, 10))
+
+  already_in_year <- identical(basename(getwd()), year)
+
+  if(already_in_year) {
+    path <- "./"
+  } else {
+    path <- year
+  }
+
+  folder <- switch(lang, "R" = "R", "py" = "Python")
+
+  func <- paste0("solve_day", day, "_part", part)
+  file <- paste0(func, ".", lang)
+
+  path <- file.path(path, folder, file)
+
+  file.create(path)
+
+  func_def <- switch(
+    lang,
+    R =  paste0(func, " <- function(input) {\n\n}\n"),
+    py =  paste0("def ", func, "(text):\n")
+  )
+  writeLines(
+    func_def,
+    con = path,
+    sep = ""
+  )
+
+  file.edit(path)
+}
 
 # 2D nav ------------------------------------------------------------------
 
