@@ -1,92 +1,71 @@
 solve_day3_part2 <- function(input) {
-  map_info <- list(map = aoc_input_to_chr_matrix(input))
+  grid <- aoc_input_to_chr_matrix(input)
 
-  map_info[["width"]] <- ncol(map_info[["map"]])
-  map_info[["length"]] <- nrow(map_info[["map"]])
-
-  tree_locs <- which(map_info[["map"]] == "#", arr.ind = TRUE)
-
-  # use part 1 solution
-  square_counts <- apply(
-    tree_locs,
-    MARGIN = 1,
-    FUN = \(loc) count_tree_squares(map_info, loc),
-    simplify = FALSE
+  map_info <- list(
+    is_tree = grid == "#",
+    width = ncol(grid),
+    length = nrow(grid)
   )
+
+  tree_locs <- which(map_info[["is_tree"]], arr.ind = TRUE)
 
   rotated_squares <- apply(
     tree_locs,
     MARGIN = 1,
-    FUN = \(loc) count_tree_squares_rotated(loc, map_info, tree_locs),
-    simplify = FALSE
+    FUN = \(loc) count_tree_squares_rotated(loc, map_info)
   )
 
-  sum(unlist(square_counts), unlist(rotated_squares))
+  sum(rotated_squares)
 }
 
-# from the top position of a potential rotated square
-# check for every possible square
-count_tree_squares_rotated <- function(loc, map_info, tree_locs) {
-  if (loc[["col"]] == 1L
-        || loc[["row"]] == map_info[["length"]]
-        || loc[["col"]] == map_info[["width"]]) {
-    return(0)
+count_tree_squares_rotated <- function(loc, map_info) {
+  row <- loc[["row"]]
+  col <- loc[["col"]]
+
+  is_tree <- map_info[["is_tree"]]
+  height <- map_info[["length"]]
+  width <- map_info[["width"]]
+
+  # we will travel along two directions from each corner
+  # to each subsequent corner, dist_1 and dist_2
+  max_dist_1 <- min(col - 1L, height - row - 1L)
+  max_dist_2 <- min(width - col, height - row)
+
+  if (max_dist_1 < 0L || max_dist_2 < 1L) {
+    return(0L)
   }
 
-  max_dist <- map_info[["length"]] - loc[["row"]]
+  count <- 0L
 
-  if (max_dist < 2) {
-    return (0)
+  for (dist_1 in seq(0, max_dist_1)) {
+    dist_2 <- seq_len(min(max_dist_2, height - row - dist_1))
+
+    # traversing clockwise from the top(left) corner of the square
+    # we find the valid dist_2s at the current dist_1
+    # skipping to the next dist_1 if none remain
+
+    # (top)right corner
+    valid <- is_tree[row + dist_1, col + dist_2]
+    dist_2 <- dist_2[valid]
+
+    if (length(dist_2) == 0L) next
+
+    # bottom(right) corner
+    valid <- is_tree[cbind(
+      row + dist_1 + dist_2,
+      col + dist_2 - dist_1
+    )]
+
+    dist_2 <- dist_2[valid]
+
+    if (length(dist_2) == 0L) next
+
+    # (bottom)left corner
+    valid <- is_tree[row + dist_2, col - dist_1]
+    dist_2 <- dist_2[valid]
+
+    count <- count + sum(valid)
   }
 
-  # manhattan distances
-  total_distances <- seq(2, max_dist)
-
-  dist_1 <- lapply(
-    total_distances,
-    \(dist) seq(1, dist - 1)
-  )
-
-  dist_2 <- Map(
-    \(total, col) total - col,
-    total_distances,
-    dist_1
-  )
-
-  distances <- cbind(
-    unlist(dist_1),
-    unlist(dist_2)
-  )
-
-  squares <- apply(
-    distances,
-    MARGIN = 1,
-    \(dist) is_tree_square_rotated(map_info, loc, dist, tree_locs)
-  )
-
-  sum(squares)
-}
-
-# check for squares by
-# checking for a tree at equal distance in each, and both, directions
-is_tree_square_rotated <- function(map_info, loc, dist, tree_locs) {
-  loc2 <- loc3 <- loc + dist
-
-  loc3[1] <- loc3[1] + dist[2]
-  loc3[2] <- loc3[2] - dist[1]
-
-  loc4 <- loc3 - dist
-
-  locs <- rbind(loc2, loc3, loc4)
-
-  locs_are_trees <- apply(
-    locs,
-    MARGIN = 1,
-    function(x) {
-      any(tree_locs[, "row"] == x["row"] &
-          tree_locs[, "col"] == x["col"])
-    }
-  )
-
-  all(locs_are_trees)
+  count
 }
