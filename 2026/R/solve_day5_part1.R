@@ -11,8 +11,8 @@ solve_day5_part1 <- function(input) {
     structure(c(from = 0L, to = 9L), class = "replace")
   )
 
-  microwave_visited <- numeric(999L)
-  microwave_visited[] <- -1L
+  microwave_visited <<- numeric(999L)
+  microwave_visited[] <<- -1L
 
   for (press_count in 0L:2L) {
     if (press_count == 0L) {
