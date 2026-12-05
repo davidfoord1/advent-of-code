@@ -17,15 +17,15 @@ solve_day5 <- function(max_presses = NULL) {
 
   max_num <- 9999L
   visited <- logical(max_num)
-  queue <- 0L
+  current_states <- 0L
   press_count <- 0L
 
-  while (length(queue) > 0L) {
+  while (length(current_states) > 0L) {
     if (!is.null(max_presses) && press_count >= max_presses) {
       break
     }
 
-    next_states <- lapply(buttons, \(button) press(button, display = queue))
+    next_states <- lapply(buttons, \(button) press(button, display = current_states))
 
     next_states <- unique(unlist(next_states))
 
@@ -33,8 +33,8 @@ solve_day5 <- function(max_presses = NULL) {
       next_states > 0L & next_states <= max_num
     ]
 
-    queue <- next_states[!visited[next_states]]
-    visited[queue] <- TRUE
+    current_states <- next_states[!visited[next_states]]
+    visited[current_states] <- TRUE
 
     press_count <- press_count + 1L
   }
