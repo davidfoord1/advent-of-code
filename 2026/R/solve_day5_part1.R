@@ -1,8 +1,8 @@
 solve_day5_part1 <- function(input) {
-  solve_day5(max_presses = 3L, max_num = 999L)
+  solve_day5(max_presses = 3L)
 }
 
-solve_day5 <- function(max_presses = NULL, max_num = 999L) {
+solve_day5 <- function(max_presses = NULL) {
   buttons <- list(
     structure(6L, class = "multiply"),
     structure(4L, class = "append"),
@@ -15,6 +15,7 @@ solve_day5 <- function(max_presses = NULL, max_num = 999L) {
     structure(c(from = 0L, to = 9L), class = "replace")
   )
 
+  max_num <- 9999L
   visited <- logical(max_num)
   queue <- 0L
   press_count <- 0L
