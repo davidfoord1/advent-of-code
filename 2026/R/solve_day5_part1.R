@@ -1,4 +1,8 @@
 solve_day5_part1 <- function(input) {
+  solve_day5(max_presses = 3L, max_num = 999L)
+}
+
+solve_day5 <- function(max_presses = NULL, max_num = 999L) {
   buttons <- list(
     structure(6L, class = "multiply"),
     structure(4L, class = "append"),
@@ -11,73 +15,56 @@ solve_day5_part1 <- function(input) {
     structure(c(from = 0L, to = 9L), class = "replace")
   )
 
-  microwave_visited <<- numeric(999L)
-  microwave_visited[] <<- -1L
+  visited <- logical(max_num)
+  queue <- 0L
+  press_count <- 0L
 
-  for (press_count in 0L:2L) {
-    if (press_count == 0L) {
-      current_states <- 0L
-    } else {
-      current_states <- which(microwave_visited == press_count)
+  while (length(queue) > 0L) {
+    if (!is.null(max_presses) && press_count >= max_presses) {
+      break
     }
 
-    for (button in buttons) {
-      for (state in current_states) {
-        press(button, state, press_count)
-      }
-    }
+    next_states <- lapply(buttons, \(button) press(button, display = queue))
+
+    next_states <- unique(unlist(next_states))
+
+    next_states <- next_states[
+      next_states > 0L & next_states <= max_num
+    ]
+
+    queue <- next_states[!visited[next_states]]
+    visited[queue] <- TRUE
+
+    press_count <- press_count + 1L
   }
 
-  sum(which(microwave_visited >= 0L))
+  sum(which(visited))
 }
 
-press <- function(button, display, count) {
+press <- function(button, display) {
   UseMethod("press")
 }
 
-press.multiply <- function(button, display, count) {
-  num <- as.integer(display) * button
-
-  microwave_visited[num] <<- count + 1L
+press.multiply <- function(button, display) {
+  display * as.integer(button)
 }
 
-press.append <- function(button, display, count) {
-  if (display == "0") {
-    num <- button
-  } else {
-    num <- as.integer(paste0(display, button))
-  }
-
-  microwave_visited[num] <<- count + 1L
+press.append <- function(button, display) {
+  as.integer(paste0(display, button))
 }
 
-press.octal <- function(button, display, count) {
-  num <- as.integer(as.character(as.octmode(display)))
-
-  microwave_visited[num] <<- count + 1L
+press.octal <- function(button, display) {
+  as.integer(as.character(as.octmode(display)))
 }
 
-press.delete <- function(button, display, count) {
-  nchars <- nchar(display)
-
-  if (nchars == 1L) return(NULL)
-
-  num <- as.integer(substr(display, 1L, nchars - 1L))
-
-  microwave_visited[num] <<- count + 1L
+press.delete <- function(button, display) {
+  display %/% 10L
 }
 
-press.divide <- function(button, display, count) {
-  num <- as.integer(display) %/% button
-
-  microwave_visited[num] <<- count + 1L
+press.divide <- function(button, display) {
+  display %/% as.integer(button)
 }
 
-press.replace <- function(button, display, count) {
-  num <- gsub(button[["from"]], button[["to"]], display)
-  num <- as.integer(num)
-
-  if (num != display) {
-    microwave_visited[num] <<- count + 1L
-  }
+press.replace <- function(button, display) {
+  as.integer(gsub(button[["from"]], button[["to"]], display))
 }
