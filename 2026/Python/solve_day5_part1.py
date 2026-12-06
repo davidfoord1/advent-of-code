@@ -1,7 +1,7 @@
 def solve_day5_part1(text):
     return mash_buttons(max_presses = 3)
 
-def mash_buttons(max_presses = "inf"):
+def mash_buttons(max_presses = float("Inf")):
     buttons = [
         lambda x: x * 6,
         lambda x: x * 10 + 4,
