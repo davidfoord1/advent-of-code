@@ -25,7 +25,10 @@ solve_day5 <- function(max_presses = NULL) {
       break
     }
 
-    next_states <- lapply(buttons, \(button) press(button, display = current_states))
+    next_states <- lapply(
+      buttons,
+      \(button) press(button, display = current_states)
+    )
 
     next_states <- unique(unlist(next_states))
 

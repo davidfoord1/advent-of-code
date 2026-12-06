@@ -25,10 +25,13 @@ find_coordinates <- function(input, anchor_coords, target_id) {
 
   # use the anchor coords to find the length of a single edge to scale the graph
   anchor_names <- c("1", "2", "3")
+
   coord_dist <- as.numeric(dist(anchor_coords, method = "manhattan"))
-  edge_count <- as.numeric(as.dist(distances(light_grid, v = anchor_names, to = anchor_names)))
+  edge_count <- distances(light_grid, v = anchor_names, to = anchor_names)
+  edge_count <- as.numeric(as.dist(edge_count))
+
   edge_length <- mean(coord_dist / edge_count)
-  # it turns out this is 1, so no scaling required...
+  # it turns out this is 1, so no scaling was required...
 
   # Build the full lights grid from the graph
   # get all distances from 1 corner

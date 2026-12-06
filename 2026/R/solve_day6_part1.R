@@ -1,4 +1,4 @@
-library(igraph)
+library(igraph, warn.conflicts = FALSE)
 
 solve_day6_part1 <- function(input) {
   manual <- read.table(text = input, sep="-")
