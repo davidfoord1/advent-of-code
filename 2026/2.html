@@ -176,7 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><script src="../scripts/day-nav.js"></script><div class="day-nav">
-<p><a href="../2026/1.html">Day 1</a> <a href="../2026/2.html">Day 2</a> <a href="../2026/3.html">Day 3</a> <a href="../2026/4.html">Day 4</a></p>
+<p><a href="../2026/1.html">Day 1</a> <a href="../2026/2.html">Day 2</a> <a href="../2026/3.html">Day 3</a> <a href="../2026/4.html">Day 4</a> <a href="../2026/5.html">Day 5</a> <a href="../2026/6.html">Day 6</a></p>
 </div>
 <p>Part 2 can be made very simple by understanding the properties of the sorted sequence of instructions, optimised for the maximum difference, such that you don’t need to explore any other sequences or even really do the sorting. All colours are grouped together to ensure the full step distance of 6 as much as possible, then you only really need to account for the distance switching between the groups of colors.</p>
 <p>I hard-coded the order as the reverse of the light sequence (still starting from ‘r’), then intersect with the unique colours found in the instruction set to get the colours to use for switching.</p>

@@ -176,8 +176,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </header><script src="../scripts/day-nav.js"></script><div class="day-nav">
-<p><a href="../2026/1.html">Day 1</a> <a href="../2026/2.html">Day 2</a> <a href="../2026/3.html">Day 3</a> <a href="../2026/4.html">Day 4</a></p>
+<p><a href="../2026/1.html">Day 1</a> <a href="../2026/2.html">Day 2</a> <a href="../2026/3.html">Day 3</a> <a href="../2026/4.html">Day 4</a> <a href="../2026/5.html">Day 5</a> <a href="../2026/6.html">Day 6</a></p>
 </div>
+<p>I’m never quite sure when to bother with heuristic search path pruning in R. Sometimes vectorised operations work so much better it’s worthwhile to pre-compute things across the whole vector to reduce the individual cases being dealt with, despited the increased number of operations. It probably wasn’t worth it here, though. With Python it’s clearer to just use a larger search in Python as simply stepping through every element works more efficiently. It also helps that you can access elements of a string like an array of characters, unlike R’s character vectors.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset language-set">
 <ul class="nav nav-tabs" role="tablist">
 <li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R</a></li>
@@ -325,7 +326,7 @@ Memory:  42 KB</code></pre>
 </section><section id="python-day-4-part-2" class="level3"><h3 class="anchored" data-anchor-id="python-day-4-part-2">— Python Day 4 Part 2 —</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> solve_day4_part2(text):</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> [line.rstrip() <span class="cf">for</span> line <span class="kw">in</span> text]</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span>( find_seq_len(<span class="st">''</span>.join(text))  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> find_seq_len(<span class="st">''</span>.join(text))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell">
 <details class="code-fold"><summary>Run</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>aoc_source(day <span class="op">=</span> <span class="dv">4</span>, part <span class="op">=</span> <span class="dv">2</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>

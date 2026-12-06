@@ -7,6 +7,11 @@ pre code {
   font-size: 14pt;
 }
 
+p code, code a:any-link {
+  color: #cccccc;
+  text-shadow: 0 0 1px #ffffff, 0 0 1px #ffffff;
+}
+
 /* code-linked functions */
 code a {
   text-shadow: none;
