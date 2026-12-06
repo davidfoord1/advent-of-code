@@ -17,24 +17,22 @@ find_coordinates <- function(input, anchor_coords, target_id) {
 
   manual[["connections"]] <- strsplit(manual[["connections"]], ",")
 
-  edges <- mapply(
-    FUN <- \(x, y) lapply(y, \(val) c(x, val)),
-    manual[["lights"]],
-    manual[["connections"]],
-    SIMPLIFY = FALSE
-  )
+  from_nodes <- rep(manual[["lights"]], lengths(manual[["connections"]]))
+  to_nodes   <- unlist(manual[["connections"]])
 
+  edges <- c(rbind(from_nodes, to_nodes))
   light_grid <- make_graph(unlist(edges), directed = FALSE)
 
+  # use the anchor coords to find the length of a single edge to scale the graph
   anchor_names <- c("1", "2", "3")
-
-  # find the length of a single edge to scale the graph
   coord_dist <- as.numeric(dist(anchor_coords, method = "manhattan"))
   edge_count <- as.numeric(as.dist(distances(light_grid, v = anchor_names, to = anchor_names)))
   edge_length <- mean(coord_dist / edge_count)
+  # it turns out this is 1, so no scaling required...
 
+  # Build the full lights grid from the graph
   # get all distances from 1 corner
-  corner_vertices <- which(degree(light_grid) == 2)
+  corner_vertices <- which(degree(light_grid) == 2L)
   corner_1 <- corner_vertices[1]
   distances_from_corner_1 <- as.numeric(distances(light_grid, v = corner_1))
 
@@ -46,11 +44,11 @@ find_coordinates <- function(input, anchor_coords, target_id) {
   # square grid width between adjacent corners
   grid_width <- distances_from_corner_1[corner_2]
 
-  # list all grid coords
+  # list all grid coords by combining the distances from the 2 corners
   coord_list <- data.frame(
     id = V(light_grid)$name,
-    col = (distances_from_corner_1 - distances_from_corner_2 + grid_width) / 2,
-    row = (distances_from_corner_1 + distances_from_corner_2 - grid_width) / 2
+    row = (distances_from_corner_1 + distances_from_corner_2 - grid_width) / 2L,
+    col = (distances_from_corner_1 - distances_from_corner_2 + grid_width) / 2L
   )
 
   # scale by edge length
@@ -60,14 +58,14 @@ find_coordinates <- function(input, anchor_coords, target_id) {
   # we don't know which corner is which on the oriented coordinates
   # so we will try all possible coordinates
   orientations <- list(
-    data.frame(x =  coord_list$col, y =  coord_list$row, id = coord_list$id),
-    data.frame(x =  coord_list$col, y = -coord_list$row, id = coord_list$id),
-    data.frame(x = -coord_list$col, y =  coord_list$row, id = coord_list$id),
-    data.frame(x = -coord_list$col, y = -coord_list$row, id = coord_list$id),
     data.frame(x =  coord_list$row, y =  coord_list$col, id = coord_list$id),
     data.frame(x =  coord_list$row, y = -coord_list$col, id = coord_list$id),
     data.frame(x = -coord_list$row, y =  coord_list$col, id = coord_list$id),
-    data.frame(x = -coord_list$row, y = -coord_list$col, id = coord_list$id)
+    data.frame(x = -coord_list$row, y = -coord_list$col, id = coord_list$id),
+    data.frame(x =  coord_list$col, y =  coord_list$row, id = coord_list$id),
+    data.frame(x =  coord_list$col, y = -coord_list$row, id = coord_list$id),
+    data.frame(x = -coord_list$col, y =  coord_list$row, id = coord_list$id),
+    data.frame(x = -coord_list$col, y = -coord_list$row, id = coord_list$id)
   )
 
   # checking each coordinate orientation
