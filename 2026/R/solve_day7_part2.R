@@ -1,62 +1,77 @@
-solve_day7_part1 <- function(input) {
+library(purrr)
+
+solve_day7_part2 <- function(input, target = "X") {
   instructions <- parse_instructions(input)
 
-  loc <- find_location("SHOVEL", instructions)
+  loc_names <- unique(unlist(c(instructions$subject, instructions$objects)))
+  types <- instructions$type
 
-  paste0(loc, collapse = ",")
-}
+  # to pass the instructions a set of equations to R's qr.solve()
+  # we need to arrange as: coefficients = constants
+  # creating a matrix for each
 
-parse_instructions <- function(input) {
-  locations <- stringi::stri_extract_all_regex(input, "[A-Z]+")
-  types <- stringi::stri_extract_first_regex(input, "at|from|between")
-
-  nums <- stringi::stri_extract_all_regex(input, "[+-]?\\d+")
-  nums <- lapply(nums, as.integer)
-
-  subjects <- lapply(locations, \(loc) loc[[1]])
-
-  objects <- ifelse(
-    types == "between",
-    lapply(locations,  \(loc) loc[c(2, 3)]),
-    NA
+  # from our 3 types of equations
+  #   at: A = (x, y)
+  #   from: A = B + (x, y)
+  #   between: A = B + (C - B) / 2
+  # our constants are (x, y), or (0, 0) for 'between'
+  constants <- ifelse(
+    types != "between",
+    lapply(instructions$nums, \(num_list) unlist(num_list)),
+    list(c(0, 0))
   )
 
-  objects <- ifelse(
+  # all 3 types will have have coefficient 1 * A, I'll add that last
+  # so first finding the other coefficients
+  # for type of equation
+  #   from: A - B = + (x, y)
+  # in form:
+  #   from: A - B = (x, y)
+  # i.e., -1 * B
+
+  coeffs <- ifelse(
     types == "from",
-    lapply(locations,  \(loc) loc[2]),
-    objects
+    lapply(instructions$objects, \(obj) setNames(-1, unlist(obj)[[1]])),
+    list(numeric())
   )
 
-  tibble::tibble(
-    subject = subjects,
-    type = types,
-    nums = nums,
-    objects = objects
+  # in form coefficients = constants
+  # between:
+  #   A - (B + (C - B)) / 2 = 0
+  #   A - 0.5 * B - 0.5 C = 0
+  coeffs <- ifelse(
+    types == "between",
+    lapply(instructions$objects, \(obj) setNames(rep(-0.5, 2), unlist(obj))),
+    coeffs
   )
-}
 
-find_location <- function(subject, instructions) {
-  instruction <- instructions[instructions[["subject"]] == subject, ]
+  # Add in 1 * A
+  coeffs <- map2(
+    coeffs,
+    instructions$subject,
+    \(x, name) c(x, setNames(1, name))
+  )
 
-  type <- instruction[["type"]]
-  nums <- unlist(instruction[["nums"]])
-  object <- unlist(instruction[["objects"]])
+  # after pulling out all of the coefficients and constants
+  # we need to put them in matrix form
+  size = length(loc_names)
 
-  if (type == "at") {
-    return(nums)
+  const_matr <- matrix(unlist(constants), ncol = 2, byrow = TRUE)
+
+  coeffs_matr <- matrix(
+    0,
+    nrow = length(types),
+    ncol = length(loc_names),
+    dimnames = list(NULL, loc_names)
+  )
+
+  for (i in seq_along(coeffs)) {
+    coeffs_matr[i, names(coeffs[[i]])] <- coeffs[[i]]
   }
 
-  if (type == "from") {
-    object_loc <- find_location(object, instructions)
+  # finally, the solver does the heavy lifting
+  solutions <- qr.solve(coeffs_matr, const_matr)
 
-    return(object_loc + nums)
-  }
-
-  # (type == "between")
-  first_loc <- find_location(object[[1]], instructions)
-  second_loc <- find_location(object[[2]], instructions)
-
-  dist <- second_loc - first_loc
-
-  return(first_loc + dist / 2)
+  loc <- round(solutions[target, ])
+  paste0(loc, collapse = ",")
 }
