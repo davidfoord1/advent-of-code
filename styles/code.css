@@ -7,7 +7,7 @@ pre code {
   font-size: 14pt;
 }
 
-p code, code a:any-link {
+p code:not(.soureCode) {
   color: #cccccc;
   text-shadow: 0 0 1px #ffffff, 0 0 1px #ffffff;
 }
