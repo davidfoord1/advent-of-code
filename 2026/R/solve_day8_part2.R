@@ -1,13 +1,13 @@
 solve_day8_part2 <- function(input) {
   seed <- stri_extract_all_regex(input[[1]], "\\s+([^\\s]+)")
   seed <- trimws(seed)
-  seed_len <- nchar(seed)
 
   pass_start <- as.integer(stri_extract_first_regex(input[[2]], "\\d+"))
   pass_length <- as.integer(stri_extract_first_regex(input[[3]], "\\d+"))
 
   pass_start <- 100000000000000 + pass_start
-  # to avoid generating an impossibly large string
+  seed_len <- nchar(seed)
+  # to avoid generating an impossibly large string with part 1 approach
   # we need to work backwards from the password string position
   n_steps <- find_step_n(pass_start, seed_len)
 
@@ -18,7 +18,6 @@ solve_day8_part2 <- function(input) {
   )
 
   seed_chars <- unlist(strsplit(seed, ""))
-
   password <- paste0(seed_chars[seed_i], collapse = "")
 
   password
@@ -51,7 +50,7 @@ find_step_n <- function(pos, seed_len) {
 # str: a b c d e a c b e d c c a e d
 # str pos:       6 7 8 9 ...
 # substr n:      1 2 2 3 3 3 4 4 4 4
-# seed i:        1 3 2 6 5 3 3 1 5 4  -- will approach this through recursion
+# seed i:        1 3 2 6 5 3 3 1 5 4  -- will approach this in reverse
 # ext substr i:  1 1 2 1 2 3 1 2 3 4
 # full str i:    1 3 2 5 4 3 7 6 5 4  -- Resolve with 2n - i!
 # 2n:            2 4 4 6 6 6 8 8 8 8
